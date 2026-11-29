@@ -1,0 +1,33 @@
+# Never commit credentials or medical data.
+.env
+.env.*
+!.env.example
+*token*
+!tests/test_tokens.py
+/data/
+/private/
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+*.log
+/logs/
+*.jsonl
+
+# Python build, environment, test and editor output.
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.coverage*
+htmlcov/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+.idea/
+.vscode/

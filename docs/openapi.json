@@ -1,0 +1,661 @@
+{
+  "components": {
+    "responses": {
+      "Internal": {
+        "content": {
+          "application/json": {
+            "example": {
+              "error": {
+                "code": "INTERNAL",
+                "message": "internal error"
+              }
+            },
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        },
+        "description": "Something went wrong on our side. Retry with backoff."
+      },
+      "InvalidArgument": {
+        "content": {
+          "application/json": {
+            "example": {
+              "error": {
+                "code": "INVALID_ARGUMENT",
+                "message": "page_size must be positive"
+              }
+            },
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        },
+        "description": "A bad parameter or page token."
+      },
+      "NotFound": {
+        "content": {
+          "application/json": {
+            "example": {
+              "error": {
+                "code": "NOT_FOUND",
+                "message": "session not found"
+              }
+            },
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        },
+        "description": "No such session, or one that is not yours, not complete, or deleted."
+      },
+      "RateLimited": {
+        "content": {
+          "application/json": {
+            "example": {
+              "error": {
+                "code": "RESOURCE_EXHAUSTED",
+                "message": "rate limit exceeded"
+              }
+            },
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        },
+        "description": "Too many requests. Wait the number of seconds in `Retry-After`, then retry.",
+        "headers": {
+          "Retry-After": {
+            "description": "Seconds to wait before retrying.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      "Unauthenticated": {
+        "content": {
+          "application/json": {
+            "example": {
+              "error": {
+                "code": "UNAUTHENTICATED",
+                "message": "missing or invalid personal access token"
+              }
+            },
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        },
+        "description": "The token is missing, revoked or expired."
+      }
+    },
+    "schemas": {
+      "BathroomHabits": {
+        "description": "Timing metrics for the visit, measured by the Throne device. A metric that was not produced is `null`.",
+        "properties": {
+          "activeEvacuationTimeS": {
+            "description": "Seconds from the first bowel movement to the last.",
+            "nullable": true,
+            "type": "number"
+          },
+          "numberOfEvacuations": {
+            "description": "Number of separate bowel movements. A whole number sent as a string.",
+            "format": "int64",
+            "nullable": true,
+            "type": "string"
+          },
+          "score": {
+            "description": "Bathroom habits score: 1 poor, 2 fair, 3 good, 4 excellent.",
+            "maximum": 4,
+            "minimum": 1,
+            "nullable": true,
+            "type": "integer"
+          },
+          "timeToFirstEvacuationS": {
+            "description": "Seconds from the start of the visit to the first bowel movement.",
+            "nullable": true,
+            "type": "number"
+          },
+          "totalSessionTimeS": {
+            "description": "Total time of the visit, in seconds.",
+            "nullable": true,
+            "type": "number"
+          },
+          "totalTpWads": {
+            "description": "Number of toilet paper wads used. A whole number sent as a string.",
+            "format": "int64",
+            "nullable": true,
+            "type": "string"
+          },
+          "wrapUpTimeS": {
+            "description": "Seconds after the last bowel movement until the visit ended.",
+            "nullable": true,
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "description": "A stable, machine-readable code: `INVALID_ARGUMENT`, `UNAUTHENTICATED`, `NOT_FOUND`, `RESOURCE_EXHAUSTED` or `INTERNAL`.",
+                "type": "string"
+              },
+              "message": {
+                "description": "A human-readable explanation. Do not parse it; it may change.",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "Me": {
+        "description": "Your profile.",
+        "properties": {
+          "created": {
+            "description": "When your Throne account was created.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "firstName": {
+            "description": "Your first name, as set in the Throne app.",
+            "type": "string"
+          },
+          "id": {
+            "description": "Your Throne user ID. Sessions carry the same value in `userId`.",
+            "type": "string"
+          },
+          "lastName": {
+            "description": "Your last name, as set in the Throne app.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "Metric": {
+        "description": "One measurement from the session. See the Appendix for every `series`.",
+        "properties": {
+          "series": {
+            "description": "The measurement's name, for example `urine.volume`.",
+            "type": "string"
+          },
+          "timestamp": {
+            "description": "When the measurement was taken.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "value": {
+            "description": "The reading. Always a string; numbers are decimal strings.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "Scores": {
+        "description": "The session's headline scores. A score that was not produced for the session is `null`, not `0`.",
+        "properties": {
+          "bathroomHabitsScore": {
+            "description": "Bathroom habits score: 1 poor, 2 fair, 3 good, 4 excellent.",
+            "maximum": 4,
+            "minimum": 1,
+            "nullable": true,
+            "type": "integer"
+          },
+          "bristolStoolScale": {
+            "description": "Bristol stool scale type. Your own entry in the app takes precedence over the device's estimate.",
+            "maximum": 7,
+            "minimum": 1,
+            "nullable": true,
+            "type": "integer"
+          },
+          "gutHealthScore": {
+            "description": "Gut health score, 0 to 100.",
+            "nullable": true,
+            "type": "number"
+          },
+          "hydrationScore": {
+            "description": "Hydration score. Higher is better hydrated.",
+            "nullable": true,
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "Session": {
+        "description": "A completed session with its insights and measurements.",
+        "properties": {
+          "bathroomHabits": {
+            "$ref": "#/components/schemas/BathroomHabits"
+          },
+          "created": {
+            "description": "When the session was recorded.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "deletedAt": {
+            "description": "Always null. Deleted sessions are not returned.",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "endTime": {
+            "description": "When the session ended.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "hasStool": {
+            "description": "Whether the session included a bowel movement.",
+            "type": "boolean"
+          },
+          "hasUrination": {
+            "description": "Whether the session included urination.",
+            "type": "boolean"
+          },
+          "id": {
+            "description": "The session ID.",
+            "type": "string"
+          },
+          "insights": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The written insights shown in the app, keyed by section: `title`, `subtitle`,\n`gut_health`, `bathroom_habits`, `hydration`, `flow_rate`. Sections that were\nnot written are left out.\n",
+            "type": "object"
+          },
+          "metrics": {
+            "description": "The measurements behind the session details in the app.",
+            "items": {
+              "$ref": "#/components/schemas/Metric"
+            },
+            "type": "array"
+          },
+          "scores": {
+            "$ref": "#/components/schemas/Scores"
+          },
+          "startTime": {
+            "description": "When the session started.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "description": "Always `DONE`. Only completed sessions are returned.",
+            "enum": [
+              "DONE"
+            ],
+            "type": "string"
+          },
+          "tags": {
+            "description": "What the session was found to contain, for example `poo` and `pee`.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "type": {
+            "$ref": "#/components/schemas/SessionType"
+          },
+          "updated": {
+            "description": "When the session was last updated, for example when its scores were recomputed.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "userId": {
+            "description": "Your user ID (the `id` from your profile).",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "SessionList": {
+        "properties": {
+          "nextPageToken": {
+            "description": "Pass as `pageToken` to get the next page. Empty on the last page.",
+            "type": "string"
+          },
+          "sessions": {
+            "description": "Your sessions on this page, newest first.",
+            "items": {
+              "$ref": "#/components/schemas/SessionSummary"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "SessionSummary": {
+        "description": "A completed session as it appears in the list.",
+        "properties": {
+          "created": {
+            "description": "When the session was recorded.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "endTime": {
+            "description": "When the session ended.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "hasStool": {
+            "description": "Whether the session included a bowel movement.",
+            "type": "boolean"
+          },
+          "hasUrination": {
+            "description": "Whether the session included urination.",
+            "type": "boolean"
+          },
+          "id": {
+            "description": "The session ID.",
+            "type": "string"
+          },
+          "scores": {
+            "$ref": "#/components/schemas/Scores"
+          },
+          "startTime": {
+            "description": "When the session started.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "description": "Always `DONE`. Only completed sessions are returned.",
+            "enum": [
+              "DONE"
+            ],
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/SessionType"
+          },
+          "updated": {
+            "description": "When the session was last updated, for example when its scores were recomputed.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "userId": {
+            "description": "Your user ID (the `id` from your profile).",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "SessionType": {
+        "description": "How the session was captured:\n- `THRONE_DEVICE`: by a Throne device\n- `APP_IMAGE`: from a photo in the app\n- `MANUAL`: logged in the app\n",
+        "enum": [
+          "THRONE_DEVICE",
+          "APP_IMAGE",
+          "MANUAL"
+        ],
+        "type": "string"
+      }
+    },
+    "securitySchemes": {
+      "personalAccessToken": {
+        "description": "The personal access token you created in the Throne app.",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "description": "Read your own Throne data from your own scripts and tools: your profile and your\ncompleted sessions, with scores, insights, and the measurements behind them.\n\nThe API is read-only and returns only your data. All timestamps are RFC 3339 in UTC.\n\n# Your API token\n\nCreate a token in the Throne app under **Settings \u2192 API access**. The full token is\nshown **once**, right after you create it: copy it then and keep it somewhere safe,\nlike a password manager. Treat it like a password: anyone with it can read your\nThrone data.\n\n- You have one token at a time. If you lose it, revoke it in the app and create a new one.\n- Tokens last one year.\n- Revoking a token stops it working immediately.\n\nSend the token on every request:\n\n```\nAuthorization: Bearer thr_pat_live_...\n```\n\nFor example:\n\n```\ncurl -H \"Authorization: Bearer $THRONE_TOKEN\" \\\n  https://api.thronescience.com/personal/v1/me\n```\n\nRequests without a valid token receive `401`.\n\n# Pagination\n\nList responses include `nextPageToken`. Pass it back as `pageToken` to get the next\npage. An empty token means you have reached the last page. If a token is rejected\n(`400`), start again from the first page.\n\n# Errors\n\nErrors return a JSON body with a stable `code` and a human-readable `message`:\n\n```json\n{ \"error\": { \"code\": \"NOT_FOUND\", \"message\": \"session not found\" } }\n```\n\n| HTTP | Code | Meaning |\n|---|---|---|\n| 400 | `INVALID_ARGUMENT` | A bad parameter or page token |\n| 401 | `UNAUTHENTICATED` | The token is missing, revoked or expired |\n| 404 | `NOT_FOUND` | Unknown route, or a session that is not yours |\n| 429 | `RESOURCE_EXHAUSTED` | Too many requests. Wait the number of seconds in the `Retry-After` header, then retry |\n| 500 | `INTERNAL` | Something went wrong on our side. Retry with backoff |\n\n# Rate limits\n\nAbout **100 requests per minute**. Short bursts above that may be allowed. Over the\nlimit, requests get `429` with a `Retry-After` header giving the seconds to wait. Page\nthrough your history at a steady pace, one request at a time, rather than in parallel.\n",
+    "title": "Throne Personal API",
+    "version": "1.0"
+  },
+  "openapi": "3.0.3",
+  "paths": {
+    "/personal/v1/me": {
+      "get": {
+        "description": "The profile of the person who owns the token.",
+        "operationId": "getMe",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "created": "2026-04-23T14:13:38Z",
+                  "firstName": "Ada",
+                  "id": "your-user-id",
+                  "lastName": "Lovelace"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            },
+            "description": "Your profile."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          }
+        },
+        "summary": "Get your profile",
+        "tags": [
+          "Profile"
+        ]
+      }
+    },
+    "/personal/v1/me/sessions": {
+      "get": {
+        "description": "Your completed sessions, newest first, as summaries. Get one session for its\ninsights and measurements.\n",
+        "operationId": "listMySessions",
+        "parameters": [
+          {
+            "description": "Only sessions that started after this time (exclusive).",
+            "in": "query",
+            "name": "startAfter",
+            "schema": {
+              "example": "2026-09-01T00:00:00Z",
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only sessions that started before this time (exclusive).",
+            "in": "query",
+            "name": "startBefore",
+            "schema": {
+              "example": "2026-10-01T00:00:00Z",
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Sessions per page.",
+            "in": "query",
+            "name": "pageSize",
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The `nextPageToken` from the previous page. Leave out for the first page.",
+            "in": "query",
+            "name": "pageToken",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "nextPageToken": "eyJzdGFydCI6IjIwMjYtMDktMDhUMTI6MDE6MTBaIn0",
+                  "sessions": [
+                    {
+                      "created": "2026-09-08T12:01:11Z",
+                      "endTime": "2026-09-08T12:07:42Z",
+                      "hasStool": true,
+                      "hasUrination": true,
+                      "id": "SE-1f2e3d4c-5b6a-4789-8c0d-1e2f3a4b5c6d",
+                      "scores": {
+                        "bathroomHabitsScore": 3,
+                        "bristolStoolScale": 4,
+                        "gutHealthScore": 72.5,
+                        "hydrationScore": 61
+                      },
+                      "startTime": "2026-09-08T12:01:10Z",
+                      "status": "DONE",
+                      "type": "THRONE_DEVICE",
+                      "updated": "2026-09-08T12:09:30Z",
+                      "userId": "your-user-id"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/SessionList"
+                }
+              }
+            },
+            "description": "One page of your sessions."
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidArgument"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          }
+        },
+        "summary": "List your sessions",
+        "tags": [
+          "Sessions"
+        ]
+      }
+    },
+    "/personal/v1/me/sessions/{sessionId}": {
+      "get": {
+        "description": "One of your completed sessions, with its tags, timing metrics, insights and\nmeasurements.\n",
+        "operationId": "getMySession",
+        "parameters": [
+          {
+            "description": "The `id` of a session from the list.",
+            "in": "path",
+            "name": "sessionId",
+            "required": true,
+            "schema": {
+              "example": "SE-1f2e3d4c-5b6a-4789-8c0d-1e2f3a4b5c6d",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "bathroomHabits": {
+                    "activeEvacuationTimeS": 140,
+                    "numberOfEvacuations": "2",
+                    "score": 3,
+                    "timeToFirstEvacuationS": 95,
+                    "totalSessionTimeS": 392,
+                    "totalTpWads": "3",
+                    "wrapUpTimeS": 120
+                  },
+                  "created": "2026-09-08T12:01:11Z",
+                  "deletedAt": null,
+                  "endTime": "2026-09-08T12:07:42Z",
+                  "hasStool": true,
+                  "hasUrination": true,
+                  "id": "SE-1f2e3d4c-5b6a-4789-8c0d-1e2f3a4b5c6d",
+                  "insights": {
+                    "gut_health": "Your stool looked well formed and in the healthy range.",
+                    "hydration": "You look well hydrated today.",
+                    "title": "A steady, healthy visit"
+                  },
+                  "metrics": [
+                    {
+                      "series": "urine.volume",
+                      "timestamp": "2026-09-08T12:02:30Z",
+                      "value": "245"
+                    }
+                  ],
+                  "scores": {
+                    "bathroomHabitsScore": 3,
+                    "bristolStoolScale": 4,
+                    "gutHealthScore": 72.5,
+                    "hydrationScore": 61
+                  },
+                  "startTime": "2026-09-08T12:01:10Z",
+                  "status": "DONE",
+                  "tags": [
+                    "poo",
+                    "pee"
+                  ],
+                  "type": "THRONE_DEVICE",
+                  "updated": "2026-09-08T12:09:30Z",
+                  "userId": "your-user-id"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            },
+            "description": "The session."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          }
+        },
+        "summary": "Get a session",
+        "tags": [
+          "Sessions"
+        ]
+      }
+    }
+  },
+  "security": [
+    {
+      "personalAccessToken": []
+    }
+  ],
+  "servers": [
+    {
+      "url": "https://api.thronescience.com"
+    }
+  ],
+  "tags": [
+    {
+      "description": "Who the token belongs to.",
+      "name": "Profile"
+    },
+    {
+      "description": "Your completed sessions, with their scores, insights and measurements.",
+      "name": "Sessions"
+    },
+    {
+      "description": "Here is a list of the various metrics Throne measures:\n\n**Scores**\n\n| Series | Summary |\n|---|---|\n| `gut-health.score` | Gut health, 0\u2013100 |\n| `hydration` | Hydration score |\n| `bss` | Bristol type, estimated (1\u20137) |\n| `user-input.bss` | Bristol type, your entry (1\u20137) |\n\n**Stool**\n\n| Series | Summary |\n|---|---|\n| `poo.time-to-first-evacuation` | Seconds to first movement |\n| `poo.buoyancy` | Sinking, floating or mixed |\n| `poo.diameter` | Small, medium or large |\n| `poo.volume` | Small, medium or large |\n\n**Urine**\n\n| Series | Summary |\n|---|---|\n| `urine.volume` | Urine volume, mL |\n| `urine.flow.avg` | Average flow, mL/s |\n| `urine.flow.max` | Peak flow, mL/s |\n| `urine.osmolality.max-estimate` | Urine concentration estimate |\n| `urine.color.avg` | Average urine color (hex) |\n\n**Your entries in the app**\n\n| Series | Summary |\n|---|---|\n| `user-input.poo-size` | Your stool size |\n| `user-input.stool-features` | Your stool features |\n| `user-input.symptoms` | Your symptoms |\n\n**Time on the toilet**\n\nActive times are in microseconds; bathroom habits times are in seconds.\n\n| Series | Summary |\n|---|---|\n| `active-time.pee` | Total urinating time |\n| `active-time.poo` | Total bowel movement time |\n| `active-time.total` | Urinating plus bowel movements |\n| `bathroom-habits.score` | Habits score, 1\u20134 |\n| `bathroom-habits.total-session-time-s` | Total visit length |\n| `bathroom-habits.time-to-first-evacuation-s` | Time to first movement |\n| `bathroom-habits.total-number-evacuations` | Number of movements |\n| `bathroom-habits.active-evacuation-time-s` | First to last movement |\n| `bathroom-habits.wrapup-time-s` | Last movement to end |\n| `bathroom-habits.total-number-tp-wads` | Toilet paper uses |\n",
+      "name": "Appendix: Measurements",
+      "x-traitTag": true
+    }
+  ]
+}
